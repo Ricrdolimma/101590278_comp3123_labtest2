@@ -1,40 +1,22 @@
-import { throwError, timeout } from 'rxjs'
+import { timeout } from 'rxjs'
 import { fromFetch } from 'rxjs/fetch'
 
 export function getWeather(city) {
-    const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY
+    const params = new URLSearchParams({ city: city.trim() })
 
-    if (!apiKey) {
-        return throwError(() => new Error('Weather API key is missing.'))
-    }
-
-    const params = new URLSearchParams({
-        q: city.trim(),
-        appid: apiKey,
-        units: 'metric',
-    })
-
-    const url = `https://api.openweathermap.org/data/2.5/weather?${params}`
-
-    return fromFetch(url, {
+    return fromFetch(`/api/weather?${params}`, {
         selector: async (response) => {
-            if (response.status === 404) {
-                throw new Error('City not found. Check the spelling and try again.')
-            }
-
-            if (response.status === 401) {
-                throw new Error('The API key is invalid or not active yet.')
-            }
-
-            if (response.status === 429) {
-                throw new Error('Too many requests. Please try again later.')
-            }
+            const data = await response.json()
 
             if (!response.ok) {
-                throw new Error('Weather is unavailable. Please try again.')
+                throw new Error(data.message || 'Unable to fetch weather.')
             }
 
-            return response.json()
+            if (!data.place || !data.periods?.[0]) {
+                throw new Error('The weather response is incomplete.')
+            }
+
+            return data
         },
-    }).pipe(timeout(12000))
+    }).pipe(timeout(15000))
 }
