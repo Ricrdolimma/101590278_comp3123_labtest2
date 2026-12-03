@@ -1,0 +1,18 @@
+$kind: http-request
+name: Toronto current conditions
+method: GET
+url: 'https://data.api.xweather.com/conditions/43.6532,-79.3832?client_id={{XWEATHER_CLIENT_ID}}&client_secret={{XWEATHER_CLIENT_SECRET}}'
+queryParams:
+  client_id: '{{XWEATHER_CLIENT_ID}}'
+  client_secret: '{{XWEATHER_CLIENT_SECRET}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('API success', () => pm.expect(pm.response.json().success).to.equal(true));
+      pm.test('Current weather provided', () => {
+        const period = pm.response.json().response[0].periods[0];
+        pm.expect(period.tempC).to.be.a('number');
+        pm.expect(period.weather).to.be.a('string');
+      });

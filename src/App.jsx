@@ -1,122 +1,118 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import WeatherCard from './components/WeatherCard'
+import { getWeather } from './services/weatherService'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [city, setCity] = useState('Toronto')
+  const [request, setRequest] = useState({ city: 'Toronto' })
+  const [inputError, setInputError] = useState('')
+
+  const [result, setResult] = useState({
+    weather: null,
+    loading: true,
+    error: '',
+  })
+
+  useEffect(() => {
+    setResult({ weather: null, loading: true, error: '' })
+
+    const subscription = getWeather(request.city).subscribe({
+      next: (weather) => {
+        setResult({ weather, loading: false, error: '' })
+      },
+      error: (error) => {
+        let message = error.message
+
+        if (error.name === 'TimeoutError') {
+          message = 'The request timed out. Please try again.'
+        } else if (error instanceof TypeError) {
+          message = 'Cannot connect. Check your internet and try again.'
+        }
+
+        setResult({ weather: null, loading: false, error: message })
+      },
+    })
+
+    // Cancel the previous request when the city changes or App unmounts.
+    return () => subscription.unsubscribe()
+  }, [request])
+
+  function handleSearch(event) {
+    event.preventDefault()
+
+    const trimmedCity = city.trim()
+
+    if (!trimmedCity) {
+      setInputError('Please enter a city name.')
+      return
+    }
+
+    setInputError('')
+    setRequest({ city: trimmedCity })
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <main className="weather-app">
+        <header className="app-header">
+          <p className="eyebrow">YOUR DAILY WEATHER</p>
+          <h1>Weather Now</h1>
+          <p>Find out what the skies have in store.</p>
+        </header>
 
-      <div className="ticks"></div>
+        <form className="search-form" onSubmit={handleSearch}>
+          <label htmlFor="city">Search by city</label>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <div className="search-controls">
+            <input
+                id="city"
+                type="text"
+                placeholder="Try Toronto or London, GB"
+                value={city}
+                onChange={(event) => {
+                  setCity(event.target.value)
+                  setInputError('')
+                }}
+                aria-invalid={Boolean(inputError)}
+                aria-describedby={inputError ? 'input-error' : undefined}
+                required
+            />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+            <button type="submit" disabled={result.loading}>
+              {result.loading ? 'Loading…' : 'Search'}
+            </button>
+          </div>
+
+          {inputError && (
+              <p id="input-error" className="error-message" role="alert">
+                {inputError}
+              </p>
+          )}
+        </form>
+
+        <div className="weather-result" aria-busy={result.loading}>
+          {result.loading && (
+              <p className="status-message" role="status">
+                Getting weather for {request.city}…
+              </p>
+          )}
+
+          {result.error && (
+              <p className="error-message" role="alert">
+                {result.error}
+              </p>
+          )}
+
+          {result.weather && <WeatherCard weather={result.weather} />}
+        </div>
+
+        <footer className="app-footer">
+          Weather data from{' '}
+          <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">
+            OpenWeatherMap
+          </a>
+          <p>101590278 · COMP3123 Lab Test 2</p>
+        </footer>
+      </main>
   )
 }
-
-export default App

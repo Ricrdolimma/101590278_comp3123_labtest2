@@ -1,0 +1,21 @@
+$kind: http-request
+name: Toronto current weather
+method: GET
+url: 'https://api.openweathermap.org/data/2.5/weather?q=Toronto&appid={{API_KEY}}&units=metric'
+queryParams:
+  q: Toronto
+  appid: '{{API_KEY}}'
+  units: metric
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Toronto location', () => {
+        pm.expect(pm.response.json().name).to.equal('Toronto');
+      });
+      pm.test('Temperature and weather icon provided', () => {
+        const data = pm.response.json();
+        pm.expect(data.main.temp).to.be.a('number');
+        pm.expect(data.weather[0].icon).to.be.a('string');
+      });
