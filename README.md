@@ -66,7 +66,8 @@ Invalid-city error
 
 ![Invalid-city error](screenshots/Screenshot%202026-12-03%20at%206.24.33%E2%80%AFPM.png)
 
-## Submission items still to add
+## Submission document
 
-- One `.docx` with app/Postman screenshots and GitHub/deployment links.
-- Project ZIP excluding `node_modules`, `.git`, `dist`, and `.env.local`.
+The [screenshot report](101590278_comp3123_labtest2_screenshots.docx) includes the app outputs, Postman success and error responses, Vercel deployment confirmation, and GitHub and deployment links.
+
+Submit `101590278_comp3123_labtest2.zip`, the screenshot report, and the GitHub link to D2L. The ZIP excludes `node_modules`, `.git`, `dist`, `.env.local`, and IDE files. Include the GitHub link in the submission comment as well.
