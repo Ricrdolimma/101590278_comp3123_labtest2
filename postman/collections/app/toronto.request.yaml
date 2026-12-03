@@ -1,0 +1,17 @@
+$kind: http-request
+method: GET
+url: '{{BASE_URL}}/api/weather?city=Toronto'
+queryParams:
+  city: Toronto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Toronto weather and icon', () => {
+        const data = pm.response.json();
+        pm.expect(data.name).to.equal('Toronto');
+        pm.expect(data.main.temp).to.be.a('number');
+        pm.expect(data.weather[0].icon).to.be.a('string');
+        pm.expect(JSON.stringify(data)).not.to.include('appid');
+      });

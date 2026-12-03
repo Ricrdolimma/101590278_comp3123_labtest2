@@ -1,0 +1,13 @@
+$kind: http-request
+method: GET
+url: '{{BASE_URL}}/api/weather?city=not-a-real-city-101590278'
+queryParams:
+  city: not-a-real-city-101590278
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 404', () => pm.response.to.have.status(404));
+      pm.test('Helpful city error', () => {
+        pm.expect(pm.response.json().message).to.include('City not found');
+      });

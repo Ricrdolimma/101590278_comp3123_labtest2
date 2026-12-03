@@ -1,10 +1,10 @@
 $kind: http-request
 name: Toronto current weather
 method: GET
-url: 'https://api.openweathermap.org/data/2.5/weather?q=Toronto&appid={{API_KEY}}&units=metric'
+url: 'https://api.openweathermap.org/data/2.5/weather?q=Toronto&appid={{OPENWEATHER_API_KEY}}&units=metric'
 queryParams:
   q: Toronto
-  appid: '{{API_KEY}}'
+  appid: '{{OPENWEATHER_API_KEY}}'
   units: metric
 scripts:
   - type: afterResponse

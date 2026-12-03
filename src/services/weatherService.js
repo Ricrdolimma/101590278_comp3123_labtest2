@@ -12,7 +12,7 @@ export function getWeather(city) {
                 throw new Error(data.message || 'Unable to fetch weather.')
             }
 
-            if (!data.place || !data.periods?.[0]) {
+            if (!data.name || !data.main || !data.weather?.[0]) {
                 throw new Error('The weather response is incomplete.')
             }
 

@@ -1,0 +1,4 @@
+$kind: collection
+name: Weather app endpoint
+variables:
+  BASE_URL: 'http://localhost:5173'

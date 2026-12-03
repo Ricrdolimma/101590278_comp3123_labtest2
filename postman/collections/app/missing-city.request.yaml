@@ -1,0 +1,8 @@
+$kind: http-request
+method: GET
+url: '{{BASE_URL}}/api/weather'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 400', () => pm.response.to.have.status(400));

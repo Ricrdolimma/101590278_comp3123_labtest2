@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{BASE_URL}}/api/weather?city=London%2CGB'
+queryParams:
+  city: 'London,GB'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('London in Great Britain', () => {
+        const data = pm.response.json();
+        pm.expect(data.name).to.equal('London');
+        pm.expect(data.sys.country).to.equal('GB');
+      });

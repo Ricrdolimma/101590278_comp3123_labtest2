@@ -4,8 +4,8 @@ import { getWeather } from './services/weatherService'
 import './App.css'
 
 export default function App() {
-  const [city, setCity] = useState('Toronto,ON,CA')
-  const [request, setRequest] = useState({ city: 'Toronto,ON,CA' })
+  const [city, setCity] = useState('Toronto')
+  const [request, setRequest] = useState({ city: 'Toronto' })
   const [inputError, setInputError] = useState('')
 
   const [result, setResult] = useState({
@@ -107,8 +107,8 @@ export default function App() {
 
         <footer className="app-footer">
           Weather data from{' '}
-          <a href="https://www.xweather.com/" target="_blank" rel="noreferrer">
-            Xweather
+          <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">
+            OpenWeatherMap
           </a>
           <p>101590278 · COMP3123 Lab Test 2</p>
         </footer>

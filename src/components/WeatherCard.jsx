@@ -5,51 +5,54 @@ function formatValue(value, unit, decimals = 0) {
 }
 
 export default function WeatherCard({ weather }) {
-    const current = weather.periods[0]
+    const condition = weather.weather[0]
+    const windKph = Number.isFinite(weather.wind?.speed)
+        ? weather.wind.speed * 3.6
+        : null
 
     return (
         <section className="weather-card" aria-labelledby="city-name">
             <p className="card-label">Current weather</p>
 
             <h2 id="city-name">
-                {weather.place.name}, {weather.place.country.toUpperCase()}
+                {weather.name}{weather.sys?.country ? `, ${weather.sys.country}` : ''}
             </h2>
 
-            {current.icon && (
+            {condition.icon && (
                 <img
                     className="weather-icon"
-                    src={`https://cdn.aerisapi.com/wxicons/v2/${current.icon}`}
-                    alt={current.weather}
+                    src={`https://openweathermap.org/img/wn/${condition.icon}@2x.png`}
+                    alt={condition.description}
                     width="100"
                     height="100"
                 />
             )}
 
             <p className="temperature">
-                {formatValue(current.tempC, '°C')}
+                {formatValue(weather.main.temp, '°C')}
             </p>
 
-            <p className="condition">{current.weather}</p>
+            <p className="condition">{condition.description}</p>
 
             <dl className="weather-details">
                 <div>
                     <dt>Feels like</dt>
-                    <dd>{formatValue(current.feelslikeC, '°C')}</dd>
+                    <dd>{formatValue(weather.main.feels_like, '°C')}</dd>
                 </div>
 
                 <div>
                     <dt>Humidity</dt>
-                    <dd>{formatValue(current.humidity, '%')}</dd>
+                    <dd>{formatValue(weather.main.humidity, '%')}</dd>
                 </div>
 
                 <div>
                     <dt>Wind</dt>
-                    <dd>{formatValue(current.windSpeedKPH, ' km/h', 1)}</dd>
+                    <dd>{formatValue(windKph, ' km/h', 1)}</dd>
                 </div>
 
                 <div>
                     <dt>Pressure</dt>
-                    <dd>{formatValue(current.pressureMB, ' hPa')}</dd>
+                    <dd>{formatValue(weather.main.pressure, ' hPa')}</dd>
                 </div>
             </dl>
         </section>

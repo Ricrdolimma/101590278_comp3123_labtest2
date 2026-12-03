@@ -18,32 +18,42 @@ export async function handleWeather(req, res, env = process.env) {
         return send(400, { message: 'Enter a valid city name.' })
     }
 
-    const clientId = env.XWEATHER_CLIENT_ID
-    const clientSecret = env.XWEATHER_CLIENT_SECRET
+    const apiKey = env.OPENWEATHER_API_KEY
 
-    if (!clientId || !clientSecret) {
-        return send(500, { message: 'Weather credentials are missing.' })
+    if (!apiKey) {
+        return send(500, { message: 'OpenWeatherMap API key is missing.' })
     }
 
     const location = city
-        .toLowerCase()
         .split(',')
         .map((part) => part.trim())
         .join(',')
 
     const params = new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
+        q: location,
+        appid: apiKey,
+        units: 'metric',
     })
 
     const endpoint =
-        `https://data.api.xweather.com/conditions/` +
-        `${encodeURIComponent(location)}?${params}`
+        `https://api.openweathermap.org/data/2.5/weather?${params}`
 
     try {
         const response = await fetch(endpoint, {
             signal: AbortSignal.timeout(10000),
         })
+
+        if (response.status === 404) {
+            return send(404, { message: 'City not found. Check the spelling and try again.' })
+        }
+
+        if (response.status === 401) {
+            return send(502, { message: 'The OpenWeatherMap API key is invalid or not active yet.' })
+        }
+
+        if (response.status === 429) {
+            return send(429, { message: 'Too many weather requests. Please try again later.' })
+        }
 
         if (!response.ok) {
             return send(502, {
@@ -53,13 +63,13 @@ export async function handleWeather(req, res, env = process.env) {
 
         const data = await response.json()
 
-        if (!data.success || !data.response?.[0]?.periods?.[0]) {
-            return send(404, {
-                message: 'Weather not found. Try City,State,Country.',
+        if (!data.name || !data.main || !data.weather?.[0]) {
+            return send(502, {
+                message: 'The weather response is incomplete. Please try again.',
             })
         }
 
-        return send(200, data.response[0])
+        return send(200, data)
     } catch (error) {
         const timedOut = error.name === 'TimeoutError'
 
