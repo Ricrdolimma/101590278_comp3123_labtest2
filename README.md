@@ -2,6 +2,8 @@
 
 A responsive React weather app with city search, Celsius temperatures, weather descriptions and icons, feels-like temperature, humidity, wind speed, and pressure.
 
+Live app: [Weather Now](https://101590278-comp3123-labtest2.vercel.app)
+
 ## API and React features
 
 Uses the [OpenWeatherMap Current Weather API](https://openweathermap.org/current) and OpenWeatherMap icons. A server endpoint adds the API key, keeping it out of the browser bundle and Git repository.
@@ -50,9 +52,21 @@ Import the GitHub repository using the Vite preset, build command `npm run build
 
 GitHub: https://github.com/Ricrdolimma/101590278_comp3123_labtest2
 
+## App screenshots
+
+Toronto current weather
+
+![Toronto current weather](screenshots/Screenshot%202026-12-03%20at%206.16.38%E2%80%AFPM.png)
+
+London city search
+
+![London city search](screenshots/Screenshot%202026-12-03%20at%206.24.20%E2%80%AFPM.png)
+
+Invalid-city error
+
+![Invalid-city error](screenshots/Screenshot%202026-12-03%20at%206.24.33%E2%80%AFPM.png)
+
 ## Submission items still to add
 
-- Deployed app URL.
-- App screenshots embedded in this README.
 - One `.docx` with app/Postman screenshots and GitHub/deployment links.
 - Project ZIP excluding `node_modules`, `.git`, `dist`, and `.env.local`.
